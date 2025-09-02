@@ -1,0 +1,69 @@
+<div class="dashboard-container">
+  <!-- Header avec titre Tableau de bord (sans icône) -->
+  <div class="dashboard-header">
+    <h1>Tableau de bord</h1>
+    <button mat-fab color="primary" class="fab-add" (click)="createEvent()">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <!-- Stats Cards (sans mail_outline) -->
+  <div class="stats-grid">
+    <mat-card *ngFor="let stat of statsCards" class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon">{{stat.icon}}</mat-icon>
+          <div class="stat-info">
+            <div class="stat-value">{{stat.value}}</div>
+            <div class="stat-title">{{stat.title}}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <!-- Événements récents (sans icône ev) -->
+    <mat-card class="events-card">
+      <mat-card-header>
+        <mat-card-title>Événements récents</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="event-list">
+          <div 
+            *ngFor="let event of recentEvents" 
+            class="event-item"
+            (click)="viewEvent(event.id)">
+            <div class="event-info">
+              <h3>{{event.title}}</h3>
+              <p>{{formatDate(event.startDate)}} • {{event.participantCount}} participants</p>
+              <span [class]="'status ' + getStatusClass(event.status)">
+                {{getStatusLabel(event.status)}}
+              </span>
+            </div>
+            <mat-icon>chevron_right</mat-icon>
+          </div>
+        </div>
+          <button mat-button class="view-all-btn" (click)="router.navigate(['/events'])">Voir tous les événements</button>        
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Actions rapides (boutons d'action au lieu d'icônes) -->
+    <mat-card class="actions-card">
+      <mat-card-header>
+        <mat-card-title>Actions rapides</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="action-buttons">
+          <button mat-raised-button color="primary" (click)="createEvent()">
+            Nouvel événement
+          </button>
+          <button mat-raised-button (click)="viewCalendar()">
+            Vue calendrier
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

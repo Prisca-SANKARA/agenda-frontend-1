@@ -1,0 +1,76 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <!-- Menu Toggle Button -->
+  <button mat-icon-button 
+          (click)="onToggleSidebar()" 
+          class="menu-toggle">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <!-- Logo and Title -->
+  <div class="logo-container">
+    <mat-icon class="logo-icon">event</mat-icon>
+    <span class="app-title">Agenda Collaboratif</span>
+  </div>
+
+  <!-- Spacer -->
+  <span class="flex-1"></span>
+
+  <!-- Navigation Links (Desktop) -->
+  <div class="nav-links desktop-only">
+    <button mat-button routerLink="/dashboard" routerLinkActive="active">
+      <mat-icon>dashboard</mat-icon>
+      <span>Tableau de bord</span>
+    </button>
+    
+    <button mat-button routerLink="/calendar" routerLinkActive="active">
+      <mat-icon>calendar_today</mat-icon>
+      <span>Calendrier</span>
+    </button>
+    
+    <button mat-button routerLink="/events" routerLinkActive="active">
+      <mat-icon>event_note</mat-icon>
+      <span>Événements</span>
+    </button>
+  </div>
+
+  <!-- Notifications -->
+  <button mat-icon-button>
+    <mat-icon matBadge="3" matBadgeColor="warn">notifications</mat-icon>
+  </button>
+
+  <!-- User Menu -->
+  <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-menu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  
+  <mat-menu #userMenu="matMenu">
+    <div class="user-info">
+      <div class="user-avatar">
+        <mat-icon>account_circle</mat-icon>
+      </div>
+      <div class="user-details">
+        <div class="user-name">{{currentUser.firstName}} {{currentUser.lastName}}</div>
+        <div class="user-email">{{currentUser.email}}</div>
+      </div>
+    </div>
+    
+    <mat-divider></mat-divider>
+    
+    <button mat-menu-item (click)="onProfile()">
+      <mat-icon>person</mat-icon>
+      <span>Mon Profil</span>
+    </button>
+    
+    <button mat-menu-item>
+      <mat-icon>settings</mat-icon>
+      <span>Paramètres</span>
+    </button>
+    
+    <mat-divider></mat-divider>
+    
+    <button mat-menu-item (click)="onLogout()">
+      <mat-icon>logout</mat-icon>
+      <span>Déconnexion</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>

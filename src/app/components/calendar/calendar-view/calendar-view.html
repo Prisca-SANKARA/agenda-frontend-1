@@ -1,0 +1,90 @@
+<div class="calendar-view">
+  <!-- Header -->
+  <div class="calendar-header">
+    <div class="header-left">
+      <h2 class="calendar-title">Calendrier</h2>
+      <p class="calendar-subtitle">{{getCurrentMonthYear()}}</p>
+    </div>
+    
+    <div class="header-actions">
+      <!-- Navigation -->
+      <div class="nav-buttons">
+        <button mat-icon-button (click)="previousMonth()" title="Mois précédent">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button mat-button (click)="goToToday()">Aujourd'hui</button>
+        <button mat-icon-button (click)="nextMonth()" title="Mois suivant">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <!-- FORMULAIRE S'OUVRE EN DIALOG -->
+      <button mat-raised-button color="primary" (click)="openEventForm()">
+        <mat-icon>add</mat-icon>
+        Nouvel événement
+      </button>
+    </div>
+  </div>
+
+  <!-- Calendar Card -->
+  <mat-card class="calendar-card">
+    <mat-card-content>
+      <!-- Days of Week Header -->
+      <div class="calendar-week-header">
+        <div class="week-day-header" *ngFor="let dayName of dayNames">
+          {{dayName}}
+        </div>
+      </div>
+
+      <!-- Calendar Grid AVEC ÉVÉNEMENTS VISIBLES -->
+      <div class="calendar-grid">
+        <div 
+          class="calendar-day"
+          *ngFor="let day of calendarDays"
+          [class.other-month]="!day.isCurrentMonth"
+          [class.today]="day.isToday"
+          [class.has-events]="day.events.length > 0"
+          (click)="onDayClick(day)"
+          [title]="day.events.length > 0 ? day.events.length + ' événement(s)' : 'Cliquer pour ajouter un événement'">
+          
+          <!-- Day Number -->
+          <div class="day-number">
+            {{day.date.getDate()}}
+          </div>
+          
+          <!-- AFFICHAGE DES ÉVÉNEMENTS -->
+          <div class="day-events" *ngIf="day.events.length > 0">
+            <div 
+              class="event-indicator"
+              *ngFor="let event of day.events.slice(0, 2)"
+              [style.background-color]="event.color || '#3b82f6'"
+              [title]="event.title">
+              <span class="event-text">{{event.title.substring(0, 10)}}{{event.title.length > 10 ? '...' : ''}}</span>
+            </div>
+            <div class="more-events" *ngIf="day.events.length > 2">
+              +{{day.events.length - 2}} autres
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Événements à venir -->
+  <div class="events-summary" *ngIf="getUpcomingEvents().length > 0">
+    <h3>Événements à venir</h3>
+    <div class="event-list">
+      <div class="event-item" *ngFor="let event of getUpcomingEvents()">
+        <div class="event-color" [style.background-color]="event.color || '#3b82f6'"></div>
+        <div class="event-info">
+          <h4>{{event.title}}</h4>
+          <p>{{event.startDate | date:'short'}}</p>
+          <p *ngIf="event.location" class="event-location">
+            <mat-icon>location_on</mat-icon>
+            {{event.location}}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

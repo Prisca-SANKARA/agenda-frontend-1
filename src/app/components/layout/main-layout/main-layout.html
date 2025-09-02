@@ -1,0 +1,100 @@
+
+<div class="main-layout">
+  <mat-sidenav-container class="sidenav-container">
+    <!-- Sidebar -->
+    <mat-sidenav 
+      #sidenav 
+      [opened]="sidenavOpened" 
+      mode="side" 
+      class="sidenav"
+      fixedInViewport="true">
+      
+      <!-- Logo -->
+      <div class="logo-container">
+        <mat-icon class="logo-icon">event_available</mat-icon>
+        <h2 class="logo-text">MyAgenda</h2>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="nav-menu">
+        <a 
+          mat-button 
+          *ngFor="let item of menuItems"
+          [routerLink]="item.path"
+          routerLinkActive="active-link"
+          class="nav-item">
+          <mat-icon>{{item.icon}}</mat-icon>
+          <span>{{item.label}}</span>
+        </a>
+      </nav>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3>Actions rapides</h3>
+        <button 
+          mat-raised-button 
+          color="primary" 
+          class="quick-action-btn"
+          routerLink="/events/new">
+          <mat-icon>add</mat-icon>
+          Nouvel événement
+        </button>
+      </div>
+
+      <!-- User Info -->
+      <div class="user-info" *ngIf="currentUser">
+        <div class="user-avatar">
+          <mat-icon>account_circle</mat-icon>
+        </div>
+        <div class="user-details">
+          <p class="user-name">{{currentUser.firstName}} {{currentUser.lastName}}</p>
+          <p class="user-email">{{currentUser.email}}</p>
+        </div>
+      </div>
+    </mat-sidenav>
+
+    <!-- Main Content -->
+    <mat-sidenav-content class="main-content">
+      <!-- Top Toolbar -->
+      <mat-toolbar class="toolbar">
+        <button mat-icon-button (click)="toggleSidenav()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        
+        <span class="spacer"></span>
+
+        <!-- Notifications -->
+        <button mat-icon-button routerLink="/notifications">
+          <mat-icon [matBadge]="unreadNotifications" [matBadgeHidden]="unreadNotifications === 0" matBadgeColor="warn">
+            notifications
+          </mat-icon>
+        </button>
+
+        <!-- User Menu -->
+        <button mat-icon-button [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item (click)="navigateToProfile()">
+            <mat-icon>person</mat-icon>
+            <span>Profil</span>
+          </button>
+          <button mat-menu-item (click)="navigateToSettings()">
+            <mat-icon>settings</mat-icon>
+            <span>Paramètres</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Déconnexion</span>
+          </button>
+        </mat-menu>
+      </mat-toolbar>
+
+      <!-- Page Content -->
+      <div class="page-content">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

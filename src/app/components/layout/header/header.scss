@@ -1,0 +1,117 @@
+.header-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 0 16px;
+}
+
+.menu-toggle {
+  margin-right: 16px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .logo-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  
+  .app-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: white;
+  }
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    
+    &.active {
+      background-color: rgba(255,255,255,0.1);
+    }
+    
+    &:hover {
+      background-color: rgba(255,255,255,0.05);
+    }
+    
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+    
+    span {
+      font-size: 14px;
+    }
+  }
+}
+
+.user-menu {
+  margin-left: 8px;
+}
+
+// User menu styles
+.user-info {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+  
+  .user-avatar {
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #666;
+    }
+  }
+  
+  .user-details {
+    .user-name {
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    
+    .user-email {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.2;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .desktop-only {
+    display: none !important;
+  }
+  
+  .app-title {
+    font-size: 16px !important;
+  }
+  
+  .header-toolbar {
+    padding: 0 8px;
+  }
+}

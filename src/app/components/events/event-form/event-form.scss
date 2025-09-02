@@ -1,0 +1,35 @@
+.event-form-dialog {
+  .event-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 500px;
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+
+      .full-width {
+        flex: 1;
+      }
+
+      .half-width {
+        flex: 0.5;
+      }
+
+      &.checkboxes {
+        gap: 24px;
+      }
+    }
+  }
+}
+
+mat-dialog-content {
+  overflow: visible !important;
+  max-height: 80vh;
+}
+
+mat-dialog-actions {
+  padding: 16px 24px;
+}
