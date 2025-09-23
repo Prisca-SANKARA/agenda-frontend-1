@@ -1,13 +1,21 @@
 <div class="dashboard-container">
   <!-- Header avec titre Tableau de bord (sans icône) -->
   <div class="dashboard-header">
-    <h1>Tableau de bord</h1>
+  <h1>Tableau de bord</h1>
+  <div class="header-actions">
+    <span class="user-info">{{getCurrentUserName()}}</span>
+
+  <button mat-button color="warn" (click)="logout()">
+      Deconnexion
+    </button>
+
     <button mat-fab color="primary" class="fab-add" (click)="createEvent()">
-      <mat-icon>add</mat-icon>
+      <mat-icon>+</mat-icon>
     </button>
   </div>
+</div>
 
-  <!-- Stats Cards (sans mail_outline) -->
+  
   <div class="stats-grid">
     <mat-card *ngFor="let stat of statsCards" class="stat-card">
       <mat-card-content>
@@ -15,7 +23,7 @@
           <mat-icon class="stat-icon">{{stat.icon}}</mat-icon>
           <div class="stat-info">
             <div class="stat-value">{{stat.value}}</div>
-            <div class="stat-title">{{stat.title}}</div>
+           
           </div>
         </div>
       </mat-card-content>
@@ -42,7 +50,7 @@
                 {{getStatusLabel(event.status)}}
               </span>
             </div>
-            <mat-icon>chevron_right</mat-icon>
+            
           </div>
         </div>
           <button mat-button class="view-all-btn" (click)="router.navigate(['/events'])">Voir tous les événements</button>        

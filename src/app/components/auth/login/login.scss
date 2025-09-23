@@ -1,0 +1,117 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  background: white;
+
+  mat-card-header {
+    text-align: center;
+    margin-bottom: 20px;
+
+    .login-icon {
+      font-size: 48px;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      color: #333;
+      font-weight: 600;
+      margin: 10px 0;
+      font-size: 28px;
+    }
+  }
+}
+
+.auth-form {
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  .name-row {
+    display: flex;
+    gap: 16px;
+
+    .half-width {
+      flex: 1;
+    }
+  }
+
+  .submit-btn {
+    height: 48px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 16px;
+    border-radius: 8px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    
+    &:disabled {
+      background: #ccc;
+    }
+  }
+
+  mat-form-field {
+    .mat-mdc-form-field-subscript-wrapper {
+      margin-top: 4px;
+    }
+  }
+}
+
+// Styles pour les onglets Material
+::ng-deep .mat-mdc-tab-group {
+  .mat-mdc-tab-header {
+    border-bottom: 1px solid #e0e0e0;
+    
+    .mat-mdc-tab {
+      min-width: 120px;
+      font-weight: 500;
+      
+      &.mdc-tab--active {
+        color: #667eea;
+        
+        .mdc-tab-indicator__content {
+          background-color: #667eea;
+        }
+      }
+    }
+  }
+
+  .mat-mdc-tab-body-wrapper {
+    .mat-mdc-tab-body-content {
+      overflow: visible;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .login-container {
+    padding: 10px;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+
+  .name-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}

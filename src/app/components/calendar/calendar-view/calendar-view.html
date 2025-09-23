@@ -10,17 +10,16 @@
       <!-- Navigation -->
       <div class="nav-buttons">
         <button mat-icon-button (click)="previousMonth()" title="Mois précédent">
-          <mat-icon>chevron_left</mat-icon>
+          <mat-icon> < </mat-icon>
         </button>
-        <button mat-button (click)="goToToday()">Aujourd'hui</button>
+        <button mat-button (click)="goToToday()"> Septembre </button>
         <button mat-icon-button (click)="nextMonth()" title="Mois suivant">
-          <mat-icon>chevron_right</mat-icon>
+          <mat-icon> > </mat-icon>
         </button>
       </div>
 
-      <!-- FORMULAIRE S'OUVRE EN DIALOG -->
       <button mat-raised-button color="primary" (click)="openEventForm()">
-        <mat-icon>add</mat-icon>
+       
         Nouvel événement
       </button>
     </div>

@@ -8,6 +8,7 @@ import { DashboardService } from '../../../services/dashboard';
 import { EventService } from '../../../services/event';
 import { DashboardStats } from '../../../models/dashboard';
 import { Event, EventStatus } from '../../../models/event';
+import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-dashboard',
@@ -22,12 +23,14 @@ import { Event, EventStatus } from '../../../models/event';
   styleUrl: './dashboard.scss'
 })
 export class DashboardComponent implements OnInit {
+  public get authService(): AuthService {
+    return this._authService;
+  }
   
-  // Stats cards (suppression de mail_outline comme demandé)
+  // Stats cards avec format français
   statsCards = [
-    { title: 'Événements aujourd\'hui', value: 0, icon: 'today', key: 'todayEvents' },
-    { title: 'Événements cette semaine', value: 0, icon: 'event', key: 'weekEvents' },
-    { title: 'Participants total', value: 0, icon: 'group', key: 'totalParticipants' }
+    { value: 0, icon: "Aujourd'hui", key: 'todayEvents' },
+    { value: 0, icon: 'Cette semaine', key: 'weekEvents' }
   ];
 
   recentEvents: Event[] = [];
@@ -36,7 +39,8 @@ export class DashboardComponent implements OnInit {
   constructor(
     private readonly dashboardService: DashboardService,
     private readonly eventService: EventService,
-    public readonly router: Router
+    public readonly router: Router,
+    private readonly _authService: AuthService 
   ) {}
 
   ngOnInit(): void {
@@ -44,20 +48,19 @@ export class DashboardComponent implements OnInit {
   }
 
   loadDashboardData(): void {
+    this.isLoading = true;
+    
     // Charger les statistiques depuis le backend
     this.dashboardService.getDashboardStats().subscribe({
       next: (stats: DashboardStats) => {
         this.statsCards[0].value = stats.todayEvents;
         this.statsCards[1].value = stats.weekEvents;
-        this.statsCards[2].value = stats.totalParticipants;
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Erreur backend:', error);
-        // Données de fallback si backend non disponible
-        this.statsCards[0].value = 3;
-        this.statsCards[1].value = 12;
-        this.statsCards[2].value = 25;
+        console.error('Erreur lors du chargement des statistiques:', error);
+        this.statsCards[0].value = 0;
+        this.statsCards[1].value = 0;
         this.isLoading = false;
       }
     });
@@ -65,57 +68,33 @@ export class DashboardComponent implements OnInit {
     // Charger les événements récents
     this.dashboardService.getRecentEvents().subscribe({
       next: (events: Event[]) => {
-        this.recentEvents = events;
+        this.recentEvents = events.filter(event => 
+          event.status === EventStatus.SCHEDULED || 
+          event.status === EventStatus.ONGOING ||
+          event.status === EventStatus.IN_PROGRESS
+        );
       },
       error: (error) => {
-        console.error('Erreur événements:', error);
-        // Données de fallback
-        this.recentEvents = [
-          {
-            id: 1,
-            title: 'Réunion équipe développement',
-            startDate: new Date(),
-            endDate: new Date(),
-            location: 'Salle A',
-            status: EventStatus.SCHEDULED,
-            creatorId: 1,
-            isAllDay: false,
-            isRecurring: false,
-            priority: 'MEDIUM' as any,
-            participantCount: 8
-          },
-          {
-            id: 2,
-            title: 'Formation Angular 20',
-            startDate: new Date(Date.now() + 86400000),
-            endDate: new Date(Date.now() + 86400000),
-            status: EventStatus.SCHEDULED,
-            creatorId: 1,
-            isAllDay: false,
-            isRecurring: false,
-            priority: 'HIGH' as any,
-            participantCount: 15
-          },
-          {
-            id: 3,
-            title: 'Présentation client',
-            startDate: new Date(Date.now() + 432000000),
-            endDate: new Date(Date.now() + 432000000),
-            status: EventStatus.IN_PROGRESS,
-            creatorId: 1,
-            isAllDay: false,
-            isRecurring: false,
-            priority: 'URGENT' as any,
-            participantCount: 5
-          }
-        ];
+        console.error('Erreur lors du chargement des événements récents:', error);
+        this.recentEvents = [];
       }
     });
   }
 
   // Navigation vers création d'événement
   createEvent(): void {
-    this.router.navigate(['/calendar']); // Mène au calendrier pour créer
+    this.router.navigate(['/calendar']);
+  }
+
+  // Obtenir le nom de l'utilisateur connecté
+  getCurrentUserName(): string {
+    return this.authService.getCurrentUserInfo();
+  }
+
+  // Déconnexion
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 
   // Navigation vers calendrier
@@ -130,7 +109,7 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  // Formatage de date
+  // Formatage de date au format français (dd/MM/yyyy) - CORRIGÉ
   formatDate(date: Date | string): string {
     const eventDate = new Date(date);
     const today = new Date();
@@ -152,10 +131,15 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  // AJOUT DES MÉTHODES MANQUANTES
   getStatusLabel(status: EventStatus): string {
     switch (status) {
       case EventStatus.SCHEDULED: return 'Confirmé';
+      case EventStatus.ONGOING: return 'En cours';
+      case EventStatus.COMPLETED: return 'Terminé';
       case EventStatus.IN_PROGRESS: return 'En attente';
+      case EventStatus.DRAFT: return 'Brouillon';
+      case EventStatus.CANCELLED: return 'Annulé';
       default: return 'Confirmé';
     }
   }
@@ -163,7 +147,11 @@ export class DashboardComponent implements OnInit {
   getStatusClass(status: EventStatus): string {
     switch (status) {
       case EventStatus.SCHEDULED: return 'confirmed';
+      case EventStatus.ONGOING: return 'ongoing';
+      case EventStatus.COMPLETED: return 'completed';
       case EventStatus.IN_PROGRESS: return 'pending';
+      case EventStatus.DRAFT: return 'draft';
+      case EventStatus.CANCELLED: return 'cancelled';
       default: return 'confirmed';
     }
   }

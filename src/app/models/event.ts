@@ -25,6 +25,8 @@ export interface Event {
 export enum EventStatus {
   DRAFT = 'DRAFT',
   SCHEDULED = 'SCHEDULED',
+   ONGOING = 'ONGOING',
+    FINISHED = 'FINISHED',
   IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED'

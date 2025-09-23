@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, BehaviorSubject, of } from 'rxjs';
 import { Event } from '../models/event';
 import { map, catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { AuthService } from './auth';
 
 @Injectable({
   providedIn: 'root'
@@ -19,16 +19,35 @@ export class EventService {
     })
   };
 
-  constructor(private readonly http: HttpClient) {
-    this.loadEvents();
+  constructor(
+    private readonly http: HttpClient,
+    private readonly authService: AuthService
+  ) {
+    // Charger les événements seulement si l'utilisateur est connecté
+    if (this.authService.isLoggedIn()) {
+      this.loadEvents();
+    }
+  }
+
+  private getCurrentUserId(): number {
+    const userId = this.authService.getCurrentUserId();
+    if (!userId) {
+      throw new Error('Utilisateur non connecté');
+    }
+    return userId;
   }
 
   loadEvents(): void {
+    if (!this.authService.isLoggedIn()) {
+      this.eventsSubject.next([]);
+      return;
+    }
+
     this.getAllEvents().subscribe({
-      next: events => {
+      next: (events: Event[]) => {
         this.eventsSubject.next(events);
       },
-      error: error => {
+      error: (error: any) => {
         console.error('Erreur chargement événements:', error);
         this.eventsSubject.next([]);
       }
@@ -36,9 +55,12 @@ export class EventService {
   }
 
   getAllEvents(): Observable<Event[]> {
-    return this.http.get<any[]>(this.apiUrl, this.httpOptions).pipe(
+    const userId = this.getCurrentUserId();
+    const params = new HttpParams().set('userId', userId.toString());
+    
+    return this.http.get<any[]>(this.apiUrl, { ...this.httpOptions, params }).pipe(
       map(backendEvents => backendEvents.map(this.transformBackendToFrontend)),
-      catchError(error => {
+      catchError((error: any) => {
         console.error('Erreur API getAllEvents:', error);
         return of([]);
       })
@@ -48,31 +70,33 @@ export class EventService {
   getEventById(id: number): Observable<Event> {
     return this.http.get<any>(`${this.apiUrl}/${id}`, this.httpOptions).pipe(
       map(this.transformBackendToFrontend),
-      catchError(error => {
+      catchError((error: any) => {
         console.error('Erreur API getEventById:', error);
         throw error;
       })
     );
   }
 
-  createEvent(event: Event): Observable<Event> {
-    const backendEvent = this.transformFrontendToBackend(event);
-    console.log('Envoi au backend:', backendEvent);
+  createEvent(eventData: any): Observable<Event> {
+    const userId = this.getCurrentUserId();
+    const params = new HttpParams().set('creatorId', userId.toString());
     
-    return this.http.post<any>(this.apiUrl, backendEvent, this.httpOptions).pipe(
+    console.log('Création événement pour userId:', userId);
+    console.log('Données envoyées:', eventData);
+    
+    return this.http.post<any>(this.apiUrl, eventData, { ...this.httpOptions, params }).pipe(
       map(this.transformBackendToFrontend),
-      catchError(error => {
+      catchError((error: any) => {
         console.error('Erreur API createEvent:', error);
         throw error;
       })
     );
   }
 
-  updateEvent(id: number, event: Event): Observable<Event> {
-    const backendEvent = this.transformFrontendToBackend(event);
-    return this.http.put<any>(`${this.apiUrl}/${id}`, backendEvent, this.httpOptions).pipe(
+  updateEvent(id: number, eventData: any): Observable<Event> {
+    return this.http.put<any>(`${this.apiUrl}/${id}`, eventData, this.httpOptions).pipe(
       map(this.transformBackendToFrontend),
-      catchError(error => {
+      catchError((error: any) => {
         console.error('Erreur API updateEvent:', error);
         throw error;
       })
@@ -81,7 +105,7 @@ export class EventService {
 
   deleteEvent(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, this.httpOptions).pipe(
-      catchError(error => {
+      catchError((error: any) => {
         console.error('Erreur API deleteEvent:', error);
         throw error;
       })
@@ -99,39 +123,11 @@ export class EventService {
       location: backendEvent.location,
       status: backendEvent.status,
       priority: backendEvent.priority,
-      color: backendEvent.color || '#3b82f6',
+      color: backendEvent.color || '#4299e1',
       isAllDay: backendEvent.isAllDay || false,
       isRecurring: backendEvent.isRecurring || false,
       creatorId: backendEvent.creatorId || (backendEvent.creator ? backendEvent.creator.id : 1),
       participantCount: backendEvent.participantCount || 0
-    };
-  }
-
-  // Transformation Frontend vers Backend
-  private transformFrontendToBackend = (frontendEvent: Event): any => {
-    // Format des dates pour Spring Boot (sans timezone)
-    const formatDate = (date: Date): string => {
-      return date.getFullYear() + '-' + 
-             String(date.getMonth() + 1).padStart(2, '0') + '-' + 
-             String(date.getDate()).padStart(2, '0') + 'T' + 
-             String(date.getHours()).padStart(2, '0') + ':' + 
-             String(date.getMinutes()).padStart(2, '0') + ':' + 
-             String(date.getSeconds()).padStart(2, '0');
-    };
-
-    return {
-      title: frontendEvent.title,
-      description: frontendEvent.description || '',
-      startDate: formatDate(frontendEvent.startDate),
-      endDate: formatDate(frontendEvent.endDate),
-      location: frontendEvent.location || '',
-      status: frontendEvent.status,
-      priority: frontendEvent.priority,
-      color: frontendEvent.color || '#3b82f6',
-      isAllDay: frontendEvent.isAllDay || false,
-      isRecurring: frontendEvent.isRecurring || false,
-      // Envoyer directement le creatorId au lieu d'un objet creator
-      creatorId: frontendEvent.creatorId || 1
     };
   }
 
@@ -157,5 +153,48 @@ export class EventService {
         observer.next(upcoming);
       });
     });
+  }
+
+  // Méthodes spécifiques pour le dashboard
+  getTodayEvents(): Observable<Event[]> {
+    const userId = this.getCurrentUserId();
+    const params = new HttpParams().set('userId', userId.toString());
+    
+    return this.http.get<any[]>(`${this.apiUrl}/today`, { ...this.httpOptions, params }).pipe(
+      map(backendEvents => backendEvents.map(this.transformBackendToFrontend)),
+      catchError((error: any) => {
+        console.error('Erreur getTodayEvents:', error);
+        return of([]);
+      })
+    );
+  }
+
+  getWeekEvents(): Observable<Event[]> {
+    const userId = this.getCurrentUserId();
+    const params = new HttpParams().set('userId', userId.toString());
+    
+    return this.http.get<any[]>(`${this.apiUrl}/week`, { ...this.httpOptions, params }).pipe(
+      map(backendEvents => backendEvents.map(this.transformBackendToFrontend)),
+      catchError((error: any) => {
+        console.error('Erreur getWeekEvents:', error);
+        return of([]);
+      })
+    );
+  }
+
+  getRecentEvents(): Observable<Event[]> {
+    const userId = this.getCurrentUserId();
+    const params = new HttpParams().set('userId', userId.toString());
+    
+    return this.http.get<any[]>(`${this.apiUrl}/recent`, { ...this.httpOptions, params }).pipe(
+      map(backendEvents => {
+        console.log('Événements récents reçus:', backendEvents);
+        return backendEvents.map(this.transformBackendToFrontend);
+      }),
+      catchError((error: any) => {
+        console.error('Erreur getRecentEvents:', error);
+        return of([]);
+      })
+    );
   }
 }

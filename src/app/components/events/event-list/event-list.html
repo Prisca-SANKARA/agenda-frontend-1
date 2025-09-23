@@ -1,52 +1,87 @@
-<div class="events-container p-3">
-  <div class="events-header d-flex justify-between align-center mb-3">
-    <h2>Mes événements</h2>
-    <button mat-raised-button color="primary">
-      <mat-icon>add</mat-icon>
+<div class="events-container">
+  <!-- Header avec bouton retour -->
+  <div class="events-header">
+    <div class="header-left">
+      <button mat-icon-button (click)="goBack()" class="back-btn">
+        <mat-icon>↩</mat-icon>
+      </button>
+      <h2>Mes événements</h2>
+    </div>
+    <button mat-raised-button color="primary" (click)="createEvent()">
+    
       Nouvel événement
     </button>
   </div>
 
-  <div class="events-grid">
-    <mat-card *ngFor="let event of mockEvents" class="event-card">
+  <!-- Liste des événements ou état vide -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-icon>hourglass_empty</mat-icon>
+    <h3>Chargement des événements...</h3>
+    <p>Veuillez patienter</p>
+  </div>
+
+  <div *ngIf="!isLoading && events.length === 0" class="empty-state">
+    <mat-icon>event_busy</mat-icon>
+    <h3>Aucun événement trouvé</h3>
+    <p>Vous n'avez pas encore créé d'événements.</p>
+    <button mat-raised-button color="primary" (click)="createEvent()">
+      Créer votre premier événement
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && events.length > 0" class="events-grid">
+    <mat-card *ngFor="let event of events" class="event-card">
       <mat-card-header>
         <mat-card-title>{{ event.title }}</mat-card-title>
         <mat-card-subtitle>
-          {{ event.date | date:'short' }}
+          {{ formatDate(event.startDate) }}
         </mat-card-subtitle>
       </mat-card-header>
       
       <mat-card-content>
         <div class="event-details">
-          <div class="d-flex align-center mb-2">
-            <mat-icon class="mr-2">location_on</mat-icon>
+          <!-- Description (si existe) -->
+          <div *ngIf="event.description" class="event-description">
+            {{ event.description }}
+          </div>
+          
+          <!-- Lieu -->
+          <div *ngIf="event.location" class="detail-row">
+           
             <span>{{ event.location }}</span>
           </div>
           
-          <div class="d-flex align-center mb-2">
-            <mat-icon class="mr-2">people</mat-icon>
-            <span>{{ event.participants }} participants</span>
+          <!-- Participants -->
+          <div class="participants-info">
+          
+            <span class="participant-count">{{ event.participantCount || 0 }} participant(s)</span>
           </div>
           
+          <!-- Durée -->
+          <div class="detail-row">
+            
+            <span>Fin: {{ formatDate(event.endDate) }}</span>
+          </div>
+          
+          <!-- Status et priorité -->
           <mat-chip-set>
-            <mat-chip [color]="event.status === 'SCHEDULED' ? 'primary' : 'accent'">
-              {{ event.status }}
+            <mat-chip [class]="getStatusClass(event.status)">
+              {{ getStatusLabel(event.status) }}
+            </mat-chip>
+            <mat-chip *ngIf="event.priority" [class]="getPriorityClass(event.priority)">
+              {{ event.priority }}
             </mat-chip>
           </mat-chip-set>
         </div>
       </mat-card-content>
       
       <mat-card-actions>
-        <button mat-button (click)="onEventClick(event)">
-          <mat-icon>visibility</mat-icon>
-          Voir
-        </button>
-        <button mat-button (click)="onEditEvent(event)">
-          <mat-icon>edit</mat-icon>
+        <button mat-button class="edit-btn" (click)="onEditEvent(event)">
+         
           Modifier
         </button>
-        <button mat-button color="warn" (click)="onDeleteEvent(event)">
-          <mat-icon>delete</mat-icon>
+        <button mat-button class="delete-btn" (click)="onDeleteEvent(event)">
+         
           Supprimer
         </button>
       </mat-card-actions>
